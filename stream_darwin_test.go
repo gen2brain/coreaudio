@@ -134,7 +134,17 @@ func TestPlaybackClose(t *testing.T) {
 	}
 }
 
+func skipInputOnCI(t *testing.T) {
+	t.Helper()
+
+	if os.Getenv("GITHUB_ACTIONS") != "" {
+		t.Skip("CI runners cannot answer the recording permission prompt")
+	}
+}
+
 func TestCapture(t *testing.T) {
+	skipInputOnCI(t)
+
 	d, err := DefaultDevice(Capture)
 	if err != nil {
 		t.Skipf("no input device: %v", err)
@@ -187,6 +197,12 @@ func TestCapture(t *testing.T) {
 
 func TestDeviceRemoved(t *testing.T) {
 	for _, flow := range []Flow{Render, Capture} {
+		if flow == Capture && os.Getenv("GITHUB_ACTIONS") != "" {
+			t.Log("capture skipped on CI")
+
+			continue
+		}
+
 		d, err := DefaultDevice(flow)
 		if err != nil {
 			t.Logf("%s: no device", flow)
@@ -260,7 +276,9 @@ func TestStress(t *testing.T) {
 	defer p.Close()
 
 	var c *Stream
-	if s, err := OpenCapture("", Config{}); err == nil {
+	if os.Getenv("GITHUB_ACTIONS") != "" {
+		t.Log("capture skipped on CI")
+	} else if s, err := OpenCapture("", Config{}); err == nil {
 		c = s
 		defer c.Close()
 

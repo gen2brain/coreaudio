@@ -83,6 +83,8 @@ func align(rec, sig []float32) (int, float64) {
 }
 
 func TestLoopback(t *testing.T) {
+	skipInputOnCI(t)
+
 	out, err := DefaultDevice(Render)
 	if err != nil {
 		t.Skipf("no output device: %v", err)
