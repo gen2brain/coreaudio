@@ -1,0 +1,294 @@
+//go:build darwin
+
+#include "textflag.h"
+
+TEXT listener<>(SB),NOSPLIT|NOFRAME,$0-0
+	PUSHQ	BP
+	MOVQ	SP, BP
+	PUSHQ	BX
+	PUSHQ	R12
+	PUSHQ	R13
+	PUSHQ	R14
+	PUSHQ	R15
+	SUBQ	$8, SP
+	MOVL	DI, BX
+	MOVL	SI, R12
+	MOVQ	DX, R13
+	MOVQ	CX, R14
+
+	MOVL	$0xFFFFFFFF, 0(SP)
+	MOVL	$1, DI
+	MOVQ	SP, SI
+	XORL	DX, DX
+	CALL	ca_pthread_sigmask(SB)
+
+lock:
+	MOVL	$1, AX
+	XCHGL	AX, 0(R14)
+	TESTL	AX, AX
+	JZ	loop
+	PAUSE
+	JMP	lock
+
+loop:
+	TESTL	R12, R12
+	JZ	unlock
+	MOVQ	16(R14), R9
+	MOVQ	8(R14), R10
+	MOVQ	R10, R11
+	SUBQ	R9, R11
+	CMPQ	R11, $256
+	JAE	drop
+	MOVQ	R10, R11
+	ANDQ	$255, R11
+	SHLQ	$4, R11
+	LEAQ	40(R14)(R11*1), R11
+	MOVL	BX, 0(R11)
+	MOVL	0(R13), AX
+	MOVL	AX, 4(R11)
+	MOVL	4(R13), AX
+	MOVL	AX, 8(R11)
+	MOVL	8(R13), AX
+	MOVL	AX, 12(R11)
+	INCQ	R10
+	MOVQ	R10, 8(R14)
+	JMP	next
+drop:
+	INCQ	24(R14)
+next:
+	ADDQ	$12, R13
+	DECL	R12
+	JMP	loop
+
+unlock:
+	MOVL	$0, AX
+	XCHGL	AX, 0(R14)
+	MOVQ	32(R14), DI
+	CALL	ca_dispatch_semaphore_signal(SB)
+
+	XORL	AX, AX
+	ADDQ	$8, SP
+	POPQ	R15
+	POPQ	R14
+	POPQ	R13
+	POPQ	R12
+	POPQ	BX
+	POPQ	BP
+	RET
+
+TEXT ·listenerProc(SB),NOSPLIT,$0-8
+	MOVQ	$listener<>(SB), AX
+	MOVQ	AX, ret+0(FP)
+	RET
+
+TEXT blocksig<>(SB),NOSPLIT|NOFRAME,$0-0
+	PUSHQ	BP
+	MOVQ	SP, BP
+	PUSHQ	BX
+	SUBQ	$8, SP
+	MOVQ	DI, BX
+	CALL	ca_pthread_self(SB)
+	CMPQ	AX, 56(BX)
+	JEQ	blocked
+	MOVQ	AX, 56(BX)
+	MOVL	$0xFFFFFFFF, 0(SP)
+	MOVL	$1, DI
+	MOVQ	SP, SI
+	XORL	DX, DX
+	CALL	ca_pthread_sigmask(SB)
+blocked:
+	ADDQ	$8, SP
+	POPQ	BX
+	POPQ	BP
+	RET
+
+TEXT render<>(SB),NOSPLIT|NOFRAME,$0-0
+	PUSHQ	BP
+	MOVQ	SP, BP
+	PUSHQ	BX
+	PUSHQ	R12
+	PUSHQ	R13
+	PUSHQ	R14
+	PUSHQ	R15
+	SUBQ	$24, SP
+	MOVQ	DI, BX
+	MOVL	R8, R12
+	MOVQ	R9, R13
+	CALL	blocksig<>(SB)
+
+	MOVL	12(R13), R14
+	MOVQ	16(R13), AX
+	MOVQ	AX, 8(SP)
+	MOVQ	16(BX), AX
+	SUBQ	24(BX), AX
+	MOVQ	R14, R15
+	CMPQ	AX, R14
+	CMOVQCS	AX, R15
+
+	MOVQ	24(BX), CX
+	ANDQ	8(BX), CX
+	MOVQ	8(BX), DX
+	INCQ	DX
+	SUBQ	CX, DX
+	MOVQ	R15, AX
+	CMPQ	DX, R15
+	CMOVQCS	DX, AX
+	MOVQ	AX, 0(SP)
+
+	MOVQ	8(SP), DI
+	MOVQ	0(BX), SI
+	ADDQ	CX, SI
+	MOVQ	AX, DX
+	CALL	ca_memcpy(SB)
+	MOVQ	8(SP), DI
+	ADDQ	0(SP), DI
+	MOVQ	0(BX), SI
+	MOVQ	R15, DX
+	SUBQ	0(SP), DX
+	CALL	ca_memcpy(SB)
+
+	CMPQ	R15, R14
+	JCC	full
+	MOVQ	8(SP), DI
+	ADDQ	R15, DI
+	XORL	SI, SI
+	MOVQ	R14, DX
+	SUBQ	R15, DX
+	CALL	ca_memset(SB)
+	CMPL	128(BX), $0
+	JEQ	full
+	INCQ	40(BX)
+full:
+	ADDQ	R15, 24(BX)
+	ADDQ	R12, 48(BX)
+	MOVQ	32(BX), DI
+	CALL	ca_dispatch_semaphore_signal(SB)
+
+	XORL	AX, AX
+	ADDQ	$24, SP
+	POPQ	R15
+	POPQ	R14
+	POPQ	R13
+	POPQ	R12
+	POPQ	BX
+	POPQ	BP
+	RET
+
+TEXT input<>(SB),NOSPLIT|NOFRAME,$0-0
+	PUSHQ	BP
+	MOVQ	SP, BP
+	PUSHQ	BX
+	PUSHQ	R12
+	PUSHQ	R13
+	PUSHQ	R14
+	PUSHQ	R15
+	SUBQ	$24, SP
+	MOVQ	DI, BX
+	MOVQ	SI, R12
+	MOVQ	DX, R13
+	MOVL	CX, R14
+	MOVL	R8, R15
+	CALL	blocksig<>(SB)
+
+	MOVQ	R15, AX
+	IMULQ	64(BX), AX
+	CMPQ	AX, 96(BX)
+	JLS	sized
+	MOVQ	$-10874, 80(BX)
+	JMP	signal
+
+sized:
+	LEAQ	104(BX), CX
+	MOVL	AX, 12(CX)
+	MOVQ	88(BX), DX
+	MOVQ	DX, 16(CX)
+	MOVQ	72(BX), DI
+	MOVQ	R12, SI
+	MOVQ	R13, DX
+	MOVL	R14, CX
+	MOVL	R15, R8
+	LEAQ	104(BX), R9
+	CALL	ca_AudioUnitRender(SB)
+	TESTL	AX, AX
+	JEQ	rendered
+	MOVLQSX	AX, AX
+	MOVQ	AX, 80(BX)
+	JMP	signal
+
+rendered:
+	MOVL	116(BX), R12
+	MOVQ	16(BX), AX
+	MOVQ	AX, CX
+	SUBQ	24(BX), CX
+	MOVQ	8(BX), DX
+	INCQ	DX
+	SUBQ	CX, DX
+	CMPQ	DX, R12
+	JCC	fits
+	INCQ	40(BX)
+	JMP	count
+
+fits:
+	MOVQ	AX, CX
+	ANDQ	8(BX), CX
+	MOVQ	8(BX), DX
+	INCQ	DX
+	SUBQ	CX, DX
+	MOVQ	R12, R13
+	CMPQ	DX, R12
+	CMOVQCS	DX, R13
+	MOVQ	0(BX), DI
+	ADDQ	CX, DI
+	MOVQ	88(BX), SI
+	MOVQ	R13, DX
+	CALL	ca_memcpy(SB)
+	MOVQ	0(BX), DI
+	MOVQ	88(BX), SI
+	ADDQ	R13, SI
+	MOVQ	R12, DX
+	SUBQ	R13, DX
+	CALL	ca_memcpy(SB)
+	ADDQ	R12, 16(BX)
+
+count:
+	ADDQ	R15, 48(BX)
+
+signal:
+	MOVQ	32(BX), DI
+	CALL	ca_dispatch_semaphore_signal(SB)
+
+	XORL	AX, AX
+	ADDQ	$24, SP
+	POPQ	R15
+	POPQ	R14
+	POPQ	R13
+	POPQ	R12
+	POPQ	BX
+	POPQ	BP
+	RET
+
+TEXT ·renderProc(SB),NOSPLIT,$0-8
+	MOVQ	$render<>(SB), AX
+	MOVQ	AX, ret+0(FP)
+	RET
+
+TEXT ·inputProc(SB),NOSPLIT,$0-8
+	MOVQ	$input<>(SB), AX
+	MOVQ	AX, ret+0(FP)
+	RET
+
+TEXT granted<>(SB),NOSPLIT|NOFRAME,$0-0
+	PUSHQ	BP
+	MOVQ	SP, BP
+	MOVBLZX	SI, SI
+	INCL	SI
+	XCHGL	SI, 32(DI)
+	MOVQ	40(DI), DI
+	CALL	ca_dispatch_semaphore_signal(SB)
+	POPQ	BP
+	RET
+
+TEXT ·grantedProc(SB),NOSPLIT,$0-8
+	MOVQ	$granted<>(SB), AX
+	MOVQ	AX, ret+0(FP)
+	RET

@@ -1,0 +1,296 @@
+//go:build darwin
+
+#include "textflag.h"
+
+TEXT listener<>(SB),NOSPLIT|NOFRAME,$0-0
+	SUB	$80, RSP
+	STP	(R29, R30), 0(RSP)
+	MOVD	RSP, R29
+	STP	(R19, R20), 16(RSP)
+	STP	(R21, R22), 32(RSP)
+	MOVW	R0, R19
+	MOVW	R1, R20
+	MOVD	R2, R21
+	MOVD	R3, R22
+
+	MOVW	$0xFFFFFFFF, R0
+	MOVW	R0, 64(RSP)
+	MOVD	$1, R0
+	ADD	$64, RSP, R1
+	MOVD	ZR, R2
+	BL	ca_pthread_sigmask(SB)
+
+lock:
+	LDAXRW	(R22), R9
+	CBNZW	R9, lock
+	MOVW	$1, R10
+	STXRW	R10, (R22), R11
+	CBNZW	R11, lock
+
+loop:
+	CBZW	R20, unlock
+	ADD	$16, R22, R8
+	LDAR	(R8), R9
+	MOVD	8(R22), R10
+	SUB	R9, R10, R11
+	CMP	$256, R11
+	BHS	drop
+	AND	$255, R10, R12
+	LSL	$4, R12
+	ADD	$40, R12
+	ADD	R22, R12
+	MOVW	R19, 0(R12)
+	MOVWU	0(R21), R13
+	MOVW	R13, 4(R12)
+	MOVWU	4(R21), R13
+	MOVW	R13, 8(R12)
+	MOVWU	8(R21), R13
+	MOVW	R13, 12(R12)
+	ADD	$1, R10
+	ADD	$8, R22, R8
+	STLR	R10, (R8)
+	B	next
+drop:
+	MOVD	24(R22), R13
+	ADD	$1, R13
+	MOVD	R13, 24(R22)
+next:
+	ADD	$12, R21
+	SUBW	$1, R20
+	B	loop
+
+unlock:
+	STLRW	ZR, (R22)
+	MOVD	32(R22), R0
+	BL	ca_dispatch_semaphore_signal(SB)
+
+	MOVW	ZR, R0
+	LDP	32(RSP), (R21, R22)
+	LDP	16(RSP), (R19, R20)
+	LDP	0(RSP), (R29, R30)
+	ADD	$80, RSP
+	RET
+
+TEXT ·listenerProc(SB),NOSPLIT,$0-8
+	MOVD	$listener<>(SB), R0
+	MOVD	R0, ret+0(FP)
+	RET
+
+TEXT blocksig<>(SB),NOSPLIT|NOFRAME,$0-0
+	SUB	$32, RSP
+	STP	(R29, R30), 0(RSP)
+	MOVD	RSP, R29
+	MOVD	R19, 16(RSP)
+	MOVD	R0, R19
+	BL	ca_pthread_self(SB)
+	MOVD	56(R19), R1
+	CMP	R0, R1
+	BEQ	blocked
+	MOVD	R0, 56(R19)
+	MOVW	$0xFFFFFFFF, R1
+	MOVW	R1, 24(RSP)
+	MOVD	$1, R0
+	ADD	$24, RSP, R1
+	MOVD	ZR, R2
+	BL	ca_pthread_sigmask(SB)
+blocked:
+	MOVD	16(RSP), R19
+	LDP	0(RSP), (R29, R30)
+	ADD	$32, RSP
+	RET
+
+TEXT render<>(SB),NOSPLIT|NOFRAME,$0-0
+	SUB	$96, RSP
+	STP	(R29, R30), 0(RSP)
+	MOVD	RSP, R29
+	STP	(R19, R20), 16(RSP)
+	STP	(R21, R22), 32(RSP)
+	STP	(R23, R24), 48(RSP)
+	STP	(R25, R26), 64(RSP)
+	MOVD	R0, R19
+	MOVWU	R4, R20
+	MOVD	R5, R21
+	BL	blocksig<>(SB)
+
+	MOVWU	12(R21), R22
+	MOVD	16(R21), R23
+	ADD	$16, R19, R8
+	LDAR	(R8), R9
+	MOVD	24(R19), R10
+	SUB	R10, R9, R24
+	CMP	R22, R24
+	CSEL	LO, R24, R22, R24
+
+	MOVD	8(R19), R11
+	AND	R11, R10, R12
+	ADD	$1, R11, R13
+	SUB	R12, R13, R13
+	CMP	R24, R13
+	CSEL	LO, R13, R24, R25
+
+	MOVD	R23, R0
+	MOVD	0(R19), R1
+	ADD	R12, R1
+	MOVD	R25, R2
+	BL	ca_memcpy(SB)
+	ADD	R25, R23, R0
+	MOVD	0(R19), R1
+	SUB	R25, R24, R2
+	BL	ca_memcpy(SB)
+
+	CMP	R22, R24
+	BHS	full
+	ADD	R24, R23, R0
+	MOVD	ZR, R1
+	SUB	R24, R22, R2
+	BL	ca_memset(SB)
+	MOVWU	128(R19), R8
+	CBZW	R8, full
+	MOVD	40(R19), R8
+	ADD	$1, R8
+	MOVD	R8, 40(R19)
+full:
+	MOVD	24(R19), R10
+	ADD	R24, R10
+	ADD	$24, R19, R8
+	STLR	R10, (R8)
+	MOVD	48(R19), R8
+	ADD	R20, R8
+	MOVD	R8, 48(R19)
+	MOVD	32(R19), R0
+	BL	ca_dispatch_semaphore_signal(SB)
+
+	MOVW	ZR, R0
+	LDP	64(RSP), (R25, R26)
+	LDP	48(RSP), (R23, R24)
+	LDP	32(RSP), (R21, R22)
+	LDP	16(RSP), (R19, R20)
+	LDP	0(RSP), (R29, R30)
+	ADD	$96, RSP
+	RET
+
+TEXT input<>(SB),NOSPLIT|NOFRAME,$0-0
+	SUB	$96, RSP
+	STP	(R29, R30), 0(RSP)
+	MOVD	RSP, R29
+	STP	(R19, R20), 16(RSP)
+	STP	(R21, R22), 32(RSP)
+	STP	(R23, R24), 48(RSP)
+	STP	(R25, R26), 64(RSP)
+	MOVD	R0, R19
+	MOVD	R1, R20
+	MOVD	R2, R21
+	MOVWU	R3, R22
+	MOVWU	R4, R23
+	BL	blocksig<>(SB)
+
+	MOVD	64(R19), R8
+	MUL	R23, R8, R24
+	MOVD	96(R19), R9
+	CMP	R9, R24
+	BLS	sized
+	MOVD	$-10874, R8
+	MOVD	R8, 80(R19)
+	B	signal
+
+sized:
+	ADD	$104, R19, R25
+	MOVW	R24, 12(R25)
+	MOVD	88(R19), R8
+	MOVD	R8, 16(R25)
+	MOVD	72(R19), R0
+	MOVD	R20, R1
+	MOVD	R21, R2
+	MOVW	R22, R3
+	MOVW	R23, R4
+	MOVD	R25, R5
+	BL	ca_AudioUnitRender(SB)
+	CBZW	R0, rendered
+	SXTW	R0, R0
+	MOVD	R0, 80(R19)
+	B	signal
+
+rendered:
+	MOVWU	12(R25), R24
+	ADD	$24, R19, R8
+	LDAR	(R8), R9
+	MOVD	16(R19), R10
+	SUB	R9, R10, R11
+	MOVD	8(R19), R12
+	ADD	$1, R12
+	SUB	R11, R12, R13
+	CMP	R24, R13
+	BHS	fits
+	MOVD	40(R19), R8
+	ADD	$1, R8
+	MOVD	R8, 40(R19)
+	B	count
+
+fits:
+	MOVD	8(R19), R12
+	AND	R12, R10, R14
+	ADD	$1, R12
+	SUB	R14, R12, R12
+	CMP	R24, R12
+	CSEL	LO, R12, R24, R26
+	MOVD	0(R19), R0
+	ADD	R14, R0
+	MOVD	88(R19), R1
+	MOVD	R26, R2
+	BL	ca_memcpy(SB)
+	MOVD	0(R19), R0
+	MOVD	88(R19), R1
+	ADD	R26, R1
+	SUB	R26, R24, R2
+	BL	ca_memcpy(SB)
+	MOVD	16(R19), R10
+	ADD	R24, R10
+	ADD	$16, R19, R8
+	STLR	R10, (R8)
+
+count:
+	MOVD	48(R19), R8
+	ADD	R23, R8
+	MOVD	R8, 48(R19)
+
+signal:
+	MOVD	32(R19), R0
+	BL	ca_dispatch_semaphore_signal(SB)
+
+	MOVW	ZR, R0
+	LDP	64(RSP), (R25, R26)
+	LDP	48(RSP), (R23, R24)
+	LDP	32(RSP), (R21, R22)
+	LDP	16(RSP), (R19, R20)
+	LDP	0(RSP), (R29, R30)
+	ADD	$96, RSP
+	RET
+
+TEXT ·renderProc(SB),NOSPLIT,$0-8
+	MOVD	$render<>(SB), R0
+	MOVD	R0, ret+0(FP)
+	RET
+
+TEXT ·inputProc(SB),NOSPLIT,$0-8
+	MOVD	$input<>(SB), R0
+	MOVD	R0, ret+0(FP)
+	RET
+
+TEXT granted<>(SB),NOSPLIT|NOFRAME,$0-0
+	SUB	$16, RSP
+	STP	(R29, R30), 0(RSP)
+	MOVD	RSP, R29
+	AND	$0xFF, R1
+	ADD	$1, R1
+	ADD	$32, R0, R8
+	STLRW	R1, (R8)
+	MOVD	40(R0), R0
+	BL	ca_dispatch_semaphore_signal(SB)
+	LDP	0(RSP), (R29, R30)
+	ADD	$16, RSP
+	RET
+
+TEXT ·grantedProc(SB),NOSPLIT,$0-8
+	MOVD	$granted<>(SB), R0
+	MOVD	R0, ret+0(FP)
+	RET
