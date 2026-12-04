@@ -99,6 +99,10 @@ func loadAV() {
 
 // CapturePermission reports whether the user allowed this process to record audio.
 func CapturePermission() (Permission, error) {
+	if err := loaded(); err != nil {
+		return PermissionUndetermined, err
+	}
+
 	a, err := loadAVFoundation()
 	if err != nil {
 		return PermissionUndetermined, err

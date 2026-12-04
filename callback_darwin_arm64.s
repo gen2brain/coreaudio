@@ -204,7 +204,8 @@ sized:
 	MOVW	R22, R3
 	MOVW	R23, R4
 	MOVD	R25, R5
-	BL	ca_AudioUnitRender(SB)
+	MOVD	·fnAudioUnitRender(SB), R9
+	BL	(R9)
 	CBZW	R0, rendered
 	SXTW	R0, R0
 	MOVD	R0, 80(R19)

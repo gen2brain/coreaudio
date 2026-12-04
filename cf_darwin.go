@@ -71,6 +71,10 @@ var (
 )
 
 func cfSymbol(name string) uintptr {
+	if loaded() != nil {
+		return 0
+	}
+
 	b := append([]byte(name), 0)
 	r := call(fndlsym, ^uintptr(1), uintptr(unsafe.Pointer(&b[0])))
 	keep(b)

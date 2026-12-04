@@ -169,6 +169,10 @@ func (t *tap) close() {
 
 // OpenLoopback captures what the system plays, or only the given processes; it needs macOS 14.2.
 func OpenLoopback(c Config, pids ...int) (*Stream, error) {
+	if err := loaded(); err != nil {
+		return nil, err
+	}
+
 	t, err := createTap(pids)
 	if err != nil {
 		return nil, err

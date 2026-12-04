@@ -4,52 +4,6 @@
 
 package coreaudio
 
-//go:cgo_import_dynamic _ _ "/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio"
-//go:cgo_import_dynamic ca_AudioObjectGetPropertyDataSize AudioObjectGetPropertyDataSize "/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio"
-//go:cgo_import_dynamic ca_AudioObjectGetPropertyData AudioObjectGetPropertyData "/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio"
-//go:cgo_import_dynamic ca_AudioObjectSetPropertyData AudioObjectSetPropertyData "/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio"
-//go:cgo_import_dynamic ca_AudioObjectHasProperty AudioObjectHasProperty "/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio"
-//go:cgo_import_dynamic ca_AudioObjectIsPropertySettable AudioObjectIsPropertySettable "/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio"
-//go:cgo_import_dynamic ca_AudioObjectAddPropertyListener AudioObjectAddPropertyListener "/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio"
-//go:cgo_import_dynamic ca_AudioObjectRemovePropertyListener AudioObjectRemovePropertyListener "/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio"
-//go:cgo_import_dynamic ca_AudioHardwareCreateAggregateDevice AudioHardwareCreateAggregateDevice "/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio"
-//go:cgo_import_dynamic ca_AudioHardwareDestroyAggregateDevice AudioHardwareDestroyAggregateDevice "/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio"
-
-//go:cgo_import_dynamic _ _ "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox"
-//go:cgo_import_dynamic ca_AudioComponentFindNext AudioComponentFindNext "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox"
-//go:cgo_import_dynamic ca_AudioComponentInstanceNew AudioComponentInstanceNew "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox"
-//go:cgo_import_dynamic ca_AudioComponentInstanceDispose AudioComponentInstanceDispose "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox"
-//go:cgo_import_dynamic ca_AudioUnitInitialize AudioUnitInitialize "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox"
-//go:cgo_import_dynamic ca_AudioUnitUninitialize AudioUnitUninitialize "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox"
-//go:cgo_import_dynamic ca_AudioUnitReset AudioUnitReset "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox"
-//go:cgo_import_dynamic ca_AudioUnitGetProperty AudioUnitGetProperty "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox"
-//go:cgo_import_dynamic ca_AudioUnitGetPropertyInfo AudioUnitGetPropertyInfo "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox"
-//go:cgo_import_dynamic ca_AudioUnitSetProperty AudioUnitSetProperty "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox"
-//go:cgo_import_dynamic ca_AudioOutputUnitStart AudioOutputUnitStart "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox"
-//go:cgo_import_dynamic ca_AudioOutputUnitStop AudioOutputUnitStop "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox"
-//go:cgo_import_dynamic ca_AudioUnitRender AudioUnitRender "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox"
-//go:cgo_import_dynamic ca_AudioHardwareServiceHasProperty AudioHardwareServiceHasProperty "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox"
-//go:cgo_import_dynamic ca_AudioHardwareServiceIsPropertySettable AudioHardwareServiceIsPropertySettable "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox"
-//go:cgo_import_dynamic ca_AudioHardwareServiceGetPropertyData AudioHardwareServiceGetPropertyData "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox"
-//go:cgo_import_dynamic ca_AudioHardwareServiceSetPropertyData AudioHardwareServiceSetPropertyData "/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox"
-
-//go:cgo_import_dynamic _ _ "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
-//go:cgo_import_dynamic ca_CFRelease CFRelease "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
-//go:cgo_import_dynamic ca_CFRetain CFRetain "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
-//go:cgo_import_dynamic ca_CFGetTypeID CFGetTypeID "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
-//go:cgo_import_dynamic ca_CFStringGetTypeID CFStringGetTypeID "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
-//go:cgo_import_dynamic ca_CFStringCreateWithBytes CFStringCreateWithBytes "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
-//go:cgo_import_dynamic ca_CFStringGetLength CFStringGetLength "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
-//go:cgo_import_dynamic ca_CFStringGetMaximumSizeForEncoding CFStringGetMaximumSizeForEncoding "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
-//go:cgo_import_dynamic ca_CFStringGetCString CFStringGetCString "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
-//go:cgo_import_dynamic ca_CFArrayCreate CFArrayCreate "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
-//go:cgo_import_dynamic ca_CFArrayGetCount CFArrayGetCount "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
-//go:cgo_import_dynamic ca_CFArrayGetValueAtIndex CFArrayGetValueAtIndex "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
-//go:cgo_import_dynamic ca_CFDictionaryCreate CFDictionaryCreate "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
-//go:cgo_import_dynamic ca_CFNumberCreate CFNumberCreate "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
-//go:cgo_import_dynamic ca_CFBundleGetMainBundle CFBundleGetMainBundle "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
-//go:cgo_import_dynamic ca_CFBundleGetValueForInfoDictionaryKey CFBundleGetValueForInfoDictionaryKey "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation"
-
 //go:cgo_import_dynamic _ _ "/usr/lib/libSystem.B.dylib"
 //go:cgo_import_dynamic ca_dispatch_semaphore_create dispatch_semaphore_create "/usr/lib/libSystem.B.dylib"
 //go:cgo_import_dynamic ca_dispatch_semaphore_signal dispatch_semaphore_signal "/usr/lib/libSystem.B.dylib"
@@ -64,10 +18,74 @@ package coreaudio
 //go:cgo_import_dynamic ca_dlsym dlsym "/usr/lib/libSystem.B.dylib"
 //go:cgo_import_dynamic ca_getpid getpid "/usr/lib/libSystem.B.dylib"
 
-//go:cgo_import_dynamic _ _ "/usr/lib/libobjc.A.dylib"
-//go:cgo_import_dynamic ca_objc_getClass objc_getClass "/usr/lib/libobjc.A.dylib"
-//go:cgo_import_dynamic ca_sel_registerName sel_registerName "/usr/lib/libobjc.A.dylib"
-//go:cgo_import_dynamic ca_objc_msgSend objc_msgSend "/usr/lib/libobjc.A.dylib"
+var (
+	fndispatch_semaphore_create uintptr
+	fndispatch_semaphore_signal uintptr
+	fndispatch_semaphore_wait   uintptr
+	fndispatch_time             uintptr
+	fndispatch_release          uintptr
+	fnpthread_self              uintptr
+	fnpthread_sigmask           uintptr
+	fnmemcpy                    uintptr
+	fnmemset                    uintptr
+	fndlopen                    uintptr
+	fndlsym                     uintptr
+	fngetpid                    uintptr
+)
+
+var frameworks = []framework{
+	{"/System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio", []symbol{
+		{"AudioObjectGetPropertyDataSize", &fnAudioObjectGetPropertyDataSize},
+		{"AudioObjectGetPropertyData", &fnAudioObjectGetPropertyData},
+		{"AudioObjectSetPropertyData", &fnAudioObjectSetPropertyData},
+		{"AudioObjectHasProperty", &fnAudioObjectHasProperty},
+		{"AudioObjectIsPropertySettable", &fnAudioObjectIsPropertySettable},
+		{"AudioObjectAddPropertyListener", &fnAudioObjectAddPropertyListener},
+		{"AudioObjectRemovePropertyListener", &fnAudioObjectRemovePropertyListener},
+		{"AudioHardwareCreateAggregateDevice", &fnAudioHardwareCreateAggregateDevice},
+		{"AudioHardwareDestroyAggregateDevice", &fnAudioHardwareDestroyAggregateDevice},
+	}},
+	{"/System/Library/Frameworks/AudioToolbox.framework/Versions/A/AudioToolbox", []symbol{
+		{"AudioComponentFindNext", &fnAudioComponentFindNext},
+		{"AudioComponentInstanceNew", &fnAudioComponentInstanceNew},
+		{"AudioComponentInstanceDispose", &fnAudioComponentInstanceDispose},
+		{"AudioUnitInitialize", &fnAudioUnitInitialize},
+		{"AudioUnitUninitialize", &fnAudioUnitUninitialize},
+		{"AudioUnitReset", &fnAudioUnitReset},
+		{"AudioUnitGetProperty", &fnAudioUnitGetProperty},
+		{"AudioUnitGetPropertyInfo", &fnAudioUnitGetPropertyInfo},
+		{"AudioUnitSetProperty", &fnAudioUnitSetProperty},
+		{"AudioOutputUnitStart", &fnAudioOutputUnitStart},
+		{"AudioOutputUnitStop", &fnAudioOutputUnitStop},
+		{"AudioUnitRender", &fnAudioUnitRender},
+		{"AudioHardwareServiceHasProperty", &fnAudioHardwareServiceHasProperty},
+		{"AudioHardwareServiceIsPropertySettable", &fnAudioHardwareServiceIsPropertySettable},
+		{"AudioHardwareServiceGetPropertyData", &fnAudioHardwareServiceGetPropertyData},
+		{"AudioHardwareServiceSetPropertyData", &fnAudioHardwareServiceSetPropertyData},
+	}},
+	{"/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation", []symbol{
+		{"CFRelease", &fnCFRelease},
+		{"CFRetain", &fnCFRetain},
+		{"CFGetTypeID", &fnCFGetTypeID},
+		{"CFStringGetTypeID", &fnCFStringGetTypeID},
+		{"CFStringCreateWithBytes", &fnCFStringCreateWithBytes},
+		{"CFStringGetLength", &fnCFStringGetLength},
+		{"CFStringGetMaximumSizeForEncoding", &fnCFStringGetMaximumSizeForEncoding},
+		{"CFStringGetCString", &fnCFStringGetCString},
+		{"CFArrayCreate", &fnCFArrayCreate},
+		{"CFArrayGetCount", &fnCFArrayGetCount},
+		{"CFArrayGetValueAtIndex", &fnCFArrayGetValueAtIndex},
+		{"CFDictionaryCreate", &fnCFDictionaryCreate},
+		{"CFNumberCreate", &fnCFNumberCreate},
+		{"CFBundleGetMainBundle", &fnCFBundleGetMainBundle},
+		{"CFBundleGetValueForInfoDictionaryKey", &fnCFBundleGetValueForInfoDictionaryKey},
+	}},
+	{"/usr/lib/libobjc.A.dylib", []symbol{
+		{"objc_getClass", &fnobjc_getClass},
+		{"sel_registerName", &fnsel_registerName},
+		{"objc_msgSend", &fnobjc_msgSend},
+	}},
+}
 
 var (
 	fnAudioObjectGetPropertyDataSize         uintptr
@@ -110,18 +128,6 @@ var (
 	fnCFNumberCreate                         uintptr
 	fnCFBundleGetMainBundle                  uintptr
 	fnCFBundleGetValueForInfoDictionaryKey   uintptr
-	fndispatch_semaphore_create              uintptr
-	fndispatch_semaphore_signal              uintptr
-	fndispatch_semaphore_wait                uintptr
-	fndispatch_time                          uintptr
-	fndispatch_release                       uintptr
-	fnpthread_self                           uintptr
-	fnpthread_sigmask                        uintptr
-	fnmemcpy                                 uintptr
-	fnmemset                                 uintptr
-	fndlopen                                 uintptr
-	fndlsym                                  uintptr
-	fngetpid                                 uintptr
 	fnobjc_getClass                          uintptr
 	fnsel_registerName                       uintptr
 	fnobjc_msgSend                           uintptr

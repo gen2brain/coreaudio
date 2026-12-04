@@ -173,6 +173,10 @@ var openStreams = struct {
 
 // OpenPlayback opens a render stream, on the default device when id is empty.
 func OpenPlayback(id string, c Config) (*Stream, error) {
+	if err := loaded(); err != nil {
+		return nil, err
+	}
+
 	d, err := lookup(id, Render)
 	if err != nil {
 		return nil, err
@@ -236,6 +240,10 @@ func (s *Stream) setupPlayback(explicit bool) error {
 
 // OpenCapture opens a capture stream, on the default device when id is empty.
 func OpenCapture(id string, c Config) (*Stream, error) {
+	if err := loaded(); err != nil {
+		return nil, err
+	}
+
 	d, err := lookup(id, Capture)
 	if err != nil {
 		return nil, err

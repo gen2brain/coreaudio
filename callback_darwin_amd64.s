@@ -208,7 +208,8 @@ sized:
 	MOVL	R14, CX
 	MOVL	R15, R8
 	LEAQ	104(BX), R9
-	CALL	ca_AudioUnitRender(SB)
+	MOVQ	·fnAudioUnitRender(SB), R11
+	CALL	R11
 	TESTL	AX, AX
 	JEQ	rendered
 	MOVLQSX	AX, AX

@@ -27,6 +27,10 @@ type VolumeEvent struct {
 
 // OpenMixer opens the controls of a device, the default one of flow when id is empty.
 func OpenMixer(id string, flow Flow) (*Mixer, error) {
+	if err := loaded(); err != nil {
+		return nil, err
+	}
+
 	d, err := lookup(id, flow)
 	if err != nil {
 		return nil, err

@@ -3,6 +3,7 @@
 package coreaudio
 
 import (
+	"fmt"
 	"runtime"
 	"sync"
 	"unsafe"
@@ -57,10 +58,66 @@ func blocked(f func()) {
 	f()
 }
 
+const (
+	rtldNow    = 0x2
+	rtldGlobal = 0x8
+)
+
+type symbol struct {
+	name string
+	fn   *uintptr
+}
+
+type framework struct {
+	path    string
+	symbols []symbol
+}
+
+var (
+	loadOnce sync.Once
+	loadErr  error
+)
+
+func loaded() error {
+	loadOnce.Do(func() { blocked(load) })
+
+	return loadErr
+}
+
+func load() {
+	for _, f := range frameworks {
+		path := cString(f.path)
+		h := call(fndlopen, uintptr(unsafe.Pointer(&path[0])), rtldNow|rtldGlobal)
+		keep(path)
+
+		if h == 0 {
+			loadErr = fmt.Errorf("%w: cannot load %s", ErrNotSupported, f.path)
+
+			return
+		}
+
+		for _, s := range f.symbols {
+			name := cString(s.name)
+			*s.fn = call(fndlsym, h, uintptr(unsafe.Pointer(&name[0])))
+			keep(name)
+
+			if *s.fn == 0 {
+				loadErr = fmt.Errorf("%w: no %s in %s", ErrNotSupported, s.name, f.path)
+
+				return
+			}
+		}
+	}
+}
+
 var halOnce sync.Once
 
 func halInit() {
 	halOnce.Do(func() {
+		if loaded() != nil {
+			return
+		}
+
 		blocked(func() {
 			var n uint32
 			a := address{fourcc("dev#"), scopeGlobal, 0}

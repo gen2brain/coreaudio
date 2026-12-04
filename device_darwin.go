@@ -108,6 +108,10 @@ func describe(obj uint32, f Flow) (Device, error) {
 
 // Devices returns the devices with channels in a direction.
 func Devices(flow Flow) ([]Device, error) {
+	if err := loaded(); err != nil {
+		return nil, err
+	}
+
 	ids, err := getIDs(systemObject, prop("dev#", scopeGlobal))
 	if err != nil {
 		return nil, err
@@ -141,6 +145,10 @@ func defaultSelector(flow Flow) string {
 
 // DefaultDevice returns the default device of a direction.
 func DefaultDevice(flow Flow) (Device, error) {
+	if err := loaded(); err != nil {
+		return Device{}, err
+	}
+
 	id, err := getU32(systemObject, prop(defaultSelector(flow), scopeGlobal))
 	if err != nil {
 		return Device{}, err
@@ -155,6 +163,10 @@ func DefaultDevice(flow Flow) (Device, error) {
 
 // SetDefaultDevice makes a device the default of a direction.
 func SetDefaultDevice(id string, flow Flow) error {
+	if err := loaded(); err != nil {
+		return err
+	}
+
 	d, err := lookup(id, flow)
 	if err != nil {
 		return err
@@ -247,6 +259,10 @@ func deviceUIDs() (map[uint32]string, error) {
 
 // WatchDevices reports device changes; events are dropped while C is full.
 func WatchDevices() (*DeviceWatcher, error) {
+	if err := loaded(); err != nil {
+		return nil, err
+	}
+
 	known, err := deviceUIDs()
 	if err != nil {
 		return nil, err

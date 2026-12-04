@@ -37,6 +37,8 @@ jobs:
         cache: false
     - name: Test with the race detector
       run: CGO_ENABLED=1 go test -race ./...
+    - name: Test with the external linker
+      run: CGO_ENABLED=1 go test -ldflags=-linkmode=external ./...
 
   lint:
     runs-on: ubuntu-latest
